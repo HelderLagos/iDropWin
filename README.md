@@ -2,68 +2,80 @@
 
 <h1 align="center">iDropWin</h1>
 
-<p align="center">Passe fotos, vídeos e arquivos entre o iPhone e o Windows pelo Wi-Fi.<br>
+<p align="center"><b>Um “AirDrop” para Windows.</b> Passe fotos, vídeos e arquivos entre o iPhone e o PC pelo Wi-Fi.<br>
 Sem cabo, sem conta, sem nuvem e sem instalar nada no iPhone.</p>
 
-<p align="center"><a href="#english">English below</a></p>
+<p align="center">
+  <a href="https://github.com/HelderLagos/iDropWin/releases/latest"><b>⬇ Baixar o iDropWin.exe</b></a> ·
+  <a href="docs/GUIA.md"><b>📖 Guia passo a passo</b></a> ·
+  <a href="#english">English</a>
+</p>
 
----
+![Como o iDropWin funciona](docs/como-funciona.png)
 
-## Como funciona
+## Em 1 minuto
 
-O iDropWin fica no **ícone da bandeja**, perto do relógio. Dois cliques nele abrem uma janela com um QR code:
+1. **Baixe e abra** o [iDropWin.exe](https://github.com/HelderLagos/iDropWin/releases/latest). Permita no Firewall quando o Windows perguntar.
+2. Um **ícone azul aparece perto do relógio**. Dois cliques nele abrem a janela com o QR code.
+3. **Aponte a câmera do iPhone** para o QR code e escolha as fotos ou arquivos.
+4. Eles chegam em **`Downloads\iDropWin`** e o Windows avisa.
 
-- **iPhone → PC:** aponte a câmera para o QR code e escolha as fotos ou arquivos. Eles chegam em `Downloads\iDropWin` e o Windows mostra um aviso.
-- **iPhone → PC pelo Compartilhar:** crie o Atalho “Enviar pro PC” (passo a passo abaixo). Depois é só tocar em Compartilhar → **Enviar pro PC** em qualquer foto, vídeo ou arquivo.
-- **PC → iPhone:** arraste arquivos na janela do iDropWin. Eles aparecem no iPhone para baixar.
+O PC e o iPhone precisam estar na mesma rede (o PC pode estar no cabo do mesmo roteador).
 
-Tudo passa direto pela sua rede local. Os arquivos não saem de casa.
+## Como fica
 
-## Instalar
+<table>
+<tr>
+<td width="62%"><img src="docs/janela-pc.png" alt="Janela do iDropWin no PC"></td>
+<td><img src="docs/iphone.png" alt="Página do iDropWin no iPhone"></td>
+</tr>
+<tr>
+<td><b>No PC:</b> o QR code, o que chegou do iPhone e a área para arrastar arquivos que você quer mandar pro iPhone.</td>
+<td><b>No iPhone:</b> uma página no Safari para mandar e baixar. Dá para pôr na tela de início como um app.</td>
+</tr>
+</table>
 
-1. Baixe o **iDropWin.exe** na página de [Releases](../../releases/latest).
-2. Abra. Na primeira vez, o Windows pode mostrar “O Windows protegeu o computador” porque o app não é assinado: clique em **Mais informações → Executar assim mesmo**.
-3. O Firewall do Windows pergunta se o iDropWin pode usar a rede: clique em **Permitir**. Se a sua rede estiver marcada como pública, marque também **Redes públicas** (ou mude a rede para Privada em Configurações → Rede e Internet).
-4. Clique com o botão direito no ícone da bandeja e marque **Iniciar com o Windows** para ele estar sempre pronto.
+### Sempre à mão, perto do relógio
 
-O PC e o iPhone precisam estar na mesma rede Wi-Fi (o PC pode estar no cabo do mesmo roteador).
+![Ícone na bandeja, menu e aviso](docs/bandeja.png)
 
-## Criar o Atalho “Enviar pro PC”
+Dois cliques abrem a janela. Botão direito tem **Abrir pasta de recebidos**, **Iniciar com o Windows** e **Sair**. Fechar a janela não desliga: o iDropWin continua no ícone, pronto para receber.
 
-Faz uma vez só. A janela do iDropWin mostra estes passos com o seu endereço já preenchido.
+### Direto do botão Compartilhar do iPhone
 
-1. No iPhone, abra o app **Atalhos**, toque em **+** e dê o nome **Enviar pro PC**.
-2. Toque em **ⓘ** e ligue **Mostrar na Folha de Compartilhamento**. Deixe aceitando Imagens, Mídia e Arquivos. Em “Se não houver entrada”, escolha **Solicitar Fotos**.
-3. Adicione **Repetir com Cada** com a **Entrada do Atalho**.
-4. Dentro dele, adicione **Obter Conteúdo do URL** com o endereço que aparece na janela do iDropWin (`http://SEU-IP:8765/upload?k=SUA-CHAVE`). Para não digitar: abra a página do QR code no iPhone e use o botão Copiar em “Atalho no Compartilhar”.
-5. Nas opções da ação: **Método** POST. **Cabeçalhos** `X-Filename` = Item da Repetição → Nome, e `X-Ext` = Item da Repetição → Extensão do Arquivo. **Corpo da Solicitação**: Arquivo → Item da Repetição.
-6. No fim, fora do Repetir, adicione **Mostrar Notificação** com “Enviado pro PC”.
+Com o Atalho **“Enviar pro PC”**, você toca em Compartilhar em qualquer foto, vídeo ou arquivo e ele vai pro PC, igual ao AirDrop. Monta uma vez só no app Atalhos, em uns 3 minutos.
 
-Na primeira vez, o iPhone pede acesso à rede local: toque em **Permitir**.
+![O Atalho Enviar pro PC](docs/atalho.png)
+
+O passo a passo detalhado está no [guia](docs/GUIA.md#5-mandar-pelo-botão-compartilhar-o-atalho). A janela do iDropWin também mostra os passos com o seu endereço já preenchido.
+
+## Onde fica tudo
+
+| O quê | Onde fica |
+| --- | --- |
+| Arquivos que chegam do iPhone | `Downloads\iDropWin` |
+| Arquivos que você deixou para o iPhone baixar | `%APPDATA%\iDropWin\para-o-iphone` |
+| Configurações (porta, chave, pasta) | `%APPDATA%\iDropWin\config.json` |
+| Registro de erros | `%APPDATA%\iDropWin\log.txt` |
+| O que o iPhone baixou | App Arquivos → Downloads |
+
+Para mudar a pasta, a porta ou a chave, e para resolver problemas, veja o [guia completo](docs/GUIA.md).
+
+## Primeira vez: dois avisos do Windows
+
+- **“O Windows protegeu o computador”:** o app é novo e não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
+- **Firewall:** clique em **Permitir acesso**. Se a sua rede estiver marcada como pública, marque também **Redes públicas**.
 
 ## Segurança
 
-- O endereço leva uma chave aleatória criada no seu PC. Sem ela, ninguém na rede consegue mandar nem baixar arquivos.
-- A janela de controle só abre no próprio PC.
-- O iPhone só consegue baixar o que você arrastou para “Mandar pro iPhone”.
-- A conexão é HTTP dentro da rede local, sem criptografia. Use em redes de confiança (casa, escritório), não em Wi-Fi público.
+- O endereço leva uma **chave aleatória** criada no seu PC. Sem ela, ninguém na rede manda nem baixa nada.
+- A janela de controle **só abre no próprio PC**.
+- O iPhone só baixa o que você colocou em “Mandar pro iPhone”.
+- A conexão é local e **não é criptografada**: use em redes de confiança (casa, trabalho), não em Wi-Fi público.
 
-## Configuração
+## Para quem quer mexer no código
 
-Fica em `%APPDATA%\iDropWin\config.json`:
-
-| Campo | Para quê |
-| --- | --- |
-| `porta` | Porta do servidor (padrão 8765) |
-| `chave` | Chave de acesso. Se trocar, refaça o QR e o Atalho |
-| `pasta_recebidos` | Onde os arquivos chegam |
-| `notificar` | Aviso do Windows ao receber |
-
-Se o IP do PC mudar (depois de reiniciar o roteador), atualize o endereço no Atalho. Para evitar isso, reserve o IP do PC no roteador.
-
-## Rodar pelo código
-
-Precisa do Python 3.10+ e do Windows 10 ou 11. Não tem dependências.
+Precisa do Windows 10/11 e do Python 3.10+. **Não tem nenhuma dependência.**
 
 ```powershell
 git clone https://github.com/HelderLagos/iDropWin.git
@@ -71,32 +83,31 @@ cd iDropWin
 pythonw iDropWin.pyw
 ```
 
-A janela usa o Microsoft Edge em modo app (já vem no Windows). O ícone da bandeja é feito direto com a API do Windows.
+| Arquivo | O que faz |
+| --- | --- |
+| `iDropWin.pyw` | Abre o app |
+| `idropwin/app.py` | Liga tudo: servidor, ícone, janela, iniciar com o Windows |
+| `idropwin/tray.py` | Ícone na bandeja, feito direto com a API do Windows |
+| `idropwin/server.py` | Servidor local que recebe e entrega os arquivos |
+| `idropwin/web/` | Janela do PC (`pc.html`), página do iPhone (`iphone.html`) e o gerador de QR code (`qr.js`) |
 
-## Gerar o .exe
-
-Cada tag `v*` enviada ao GitHub gera o `iDropWin.exe` sozinha pelo GitHub Actions e anexa na Release:
-
-```powershell
-git tag v1.0.0
-git push --tags
-```
+A janela usa o Microsoft Edge em modo app, que já vem no Windows. Cada tag `v*` enviada ao GitHub gera o `iDropWin.exe` sozinha pelo GitHub Actions e anexa na Release.
 
 ---
 
 <h2 id="english">English</h2>
 
-iDropWin sends photos, videos and files between an iPhone and a Windows PC over your local Wi-Fi, with no cable, account or cloud, and nothing to install on the iPhone.
+iDropWin is an AirDrop-style tool for Windows: it moves photos, videos and files between an iPhone and a PC over your local Wi-Fi, with no cable, account or cloud, and nothing to install on the iPhone.
 
 - It lives in the **system tray**. Double-click the icon to open a window with a QR code.
 - **iPhone → PC:** scan the QR code with the iPhone camera and pick files. They land in `Downloads\iDropWin`.
-- **iPhone → PC from the Share sheet:** build the “Enviar pro PC” Shortcut (steps above: Repeat with Each → Get Contents of URL, POST, headers `X-Filename` and `X-Ext`, body File).
-- **PC → iPhone:** drag files onto the iDropWin window and download them on the iPhone.
+- **From the Share sheet:** build the “Enviar pro PC” Shortcut once (Repeat with Each → Get Contents of URL, POST, headers `X-Filename` and `X-Ext`, body File).
+- **PC → iPhone:** drag files onto the iDropWin window, then download them on the iPhone.
 
-Download **iDropWin.exe** from [Releases](../../releases/latest), or run `pythonw iDropWin.pyw` with Python 3.10+ (no dependencies). The interface is in Portuguese.
+Download **iDropWin.exe** from [Releases](https://github.com/HelderLagos/iDropWin/releases/latest), or run `pythonw iDropWin.pyw` with Python 3.10+ (no dependencies). The interface is in Portuguese.
 
 ---
 
-iDropWin is an independent project, not affiliated with Apple. iPhone and AirDrop are trademarks of Apple Inc.
+iDropWin é um projeto independente, sem ligação com a Apple. iPhone e AirDrop são marcas da Apple Inc.
 
-Licença [MIT](LICENSE).
+Licença [MIT](LICENSE): use, copie e modifique à vontade.
