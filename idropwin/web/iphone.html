@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drop">
+<meta name="theme-color" content="#f4f4f2">
+<title>iDropWin</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/assets/estilo.css">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 16px 48px; display: grid; gap: 14px; }
+  header { padding: 6px 4px 8px; }
+  .send { display: grid; gap: 14px; text-align: center; padding: 28px 22px; }
+  .send .big { width: 100%; padding: 18px; font-size: 18px; border-radius: 14px; background: var(--blue); }
+  input[type=file] { display: none; }
+  #envios:empty { display: none; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .dl { color: var(--blue); font-weight: 600; text-decoration: none; padding: 6px 2px; }
+  details summary { cursor: pointer; font-weight: 650; list-style: none; display: flex; justify-content: space-between; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "Ver"; color: var(--blue); font-weight: 600; }
+  details[open] summary::after { content: "Fechar"; }
+  .copy { display: flex; gap: 8px; margin-top: 10px; }
+  .copy input { flex: 1; min-width: 0; font: 13px ui-monospace, "SF Mono", monospace; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fafafa; }
+  ol { padding-left: 20px; margin: 12px 0 0; display: grid; gap: 8px; font-size: 15px; }
+  .status { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>iDropWin</h1>
+    <p class="muted" id="conexao">Conectado ao PC</p>
+  </header>
+
+  <section class="card send">
+    <h2>Mandar pro PC</h2>
+    <button class="big" id="escolher">Escolher fotos ou arquivos</button>
+    <input type="file" id="arquivo" multiple>
+    <ul class="list" id="envios" style="text-align:left"></ul>
+  </section>
+
+  <section class="card">
+    <div class="row"><h2>Do PC pra cá</h2><span class="tag" id="qtd">0</span></div>
+    <ul class="list" id="baixar"><li class="empty">Arraste arquivos no painel do PC e eles aparecem aqui.</li></ul>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Atalho no Compartilhar</summary>
+      <p class="muted small" style="margin-top:8px">Copie o endereço abaixo e cole na ação “Obter Conteúdo do URL” do Atalho. Os passos completos estão no painel do PC.</p>
+      <div class="copy">
+        <input id="urlAtalho" readonly>
+        <button class="ghost" id="copiar">Copiar</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script>
+const chave = new URLSearchParams(location.search).get("k") || "";
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+$("urlAtalho").value = `${location.origin}/upload?k=${encodeURIComponent(chave)}`;
+$("copiar").onclick = () => {
+  const el = $("urlAtalho");
+  const done = () => { $("copiar").textContent = "Copiado"; setTimeout(() => ($("copiar").textContent = "Copiar"), 1500); };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(el.value).then(done);
+  el.focus(); el.setSelectionRange(0, el.value.length);
+  if (document.execCommand("copy")) done();
+};
+
+// ---- enviar
+$("escolher").onclick = () => $("arquivo").click();
+$("arquivo").onchange = async (e) => {
+  const files = Array.from(e.target.files);
+  e.target.value = "";
+  const items = files.map((f) => {
+    const li = document.createElement("li");
+    li.style.display = "block";
+    li.innerHTML = `<div style="display:flex;gap:10px"><span class="name">${esc(f.name)}</span><span class="meta status">${fmt(f.size)}</span></div><div class="bar"><i></i></div>`;
+    $("envios").prepend(li);
+    return { f, li };
+  });
+  $("escolher").disabled = true;
+  for (const it of items) await enviar(it.f, it.li);
+  $("escolher").disabled = false;
+};
+
+function enviar(file, li) {
+  return new Promise((resolve) => {
+    const bar = li.querySelector(".bar > i"), st = li.querySelector(".status");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/upload?k=${encodeURIComponent(chave)}&nome=${encodeURIComponent(file.name)}`);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) bar.style.width = (ev.loaded / ev.total * 100) + "%"; };
+    xhr.onload = () => {
+      if (xhr.status === 200) { bar.style.width = "100%"; st.textContent = "Enviado"; st.className = "meta status ok"; }
+      else { st.textContent = "Falhou"; st.className = "meta status err"; }
+      resolve();
+    };
+    xhr.onerror = () => { st.textContent = "Sem conexão"; st.className = "meta status err"; resolve(); };
+    xhr.send(file);
+  });
+}
+
+// ---- receber
+let ultimo = "";
+async function atualizar() {
+  try {
+    const r = await fetch(`/api/arquivos?k=${encodeURIComponent(chave)}`, { cache: "no-store" });
+    const { arquivos } = await r.json();
+    $("conexao").textContent = "Conectado ao PC";
+    $("conexao").className = "muted";
+    const sig = JSON.stringify(arquivos);
+    if (sig === ultimo) return;
+    ultimo = sig;
+    $("qtd").textContent = arquivos.length;
+    $("baixar").innerHTML = arquivos.length
+      ? arquivos.map((a) => `<li><span class="name">${esc(a.nome)}</span><span class="meta">${fmt(a.tamanho)}</span>` +
+          `<a class="dl" href="/baixar/${encodeURIComponent(a.nome)}?k=${encodeURIComponent(chave)}" download>Baixar</a></li>`).join("")
+      : `<li class="empty">Arraste arquivos no painel do PC e eles aparecem aqui.</li>`;
+  } catch {
+    $("conexao").textContent = "PC desligado ou fora da rede";
+    $("conexao").className = "err";
+  }
+}
+atualizar();
+setInterval(atualizar, 2000);
+</script>
+</body>
+</html>

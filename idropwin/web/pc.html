@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iDropWin</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/assets/estilo.css">
+<script src="/assets/qr.js"></script>
+<style>
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 28px 64px; display: grid; gap: 18px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 4px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; vertical-align: 1px; }
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .qr { width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 14px 0 12px; }
+  .qr svg { display: block; width: 100%; height: 100%; }
+  select { font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: 14px; padding: 26px; text-align: center; transition: background .15s, border-color .15s; cursor: pointer; }
+  .drop.over { background: var(--blue-soft); border-color: var(--blue); }
+  .list li.new { animation: flash 1.6s ease; }
+  @keyframes flash { from { background: var(--blue-soft); } to { background: transparent; } }
+  .link { background: none; border: 0; color: var(--blue); padding: 4px 2px; font-weight: 600; }
+  .x { background: none; border: 0; color: var(--muted); padding: 4px 6px; font-weight: 500; }
+  ol.steps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 12px; }
+  ol.steps li { padding-left: 4px; }
+  .val { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .val code { background: #f6f6f4; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; flex: 1; overflow-x: auto; white-space: nowrap; }
+  .val button { padding: 7px 12px; font-size: 13px; }
+  .note { background: #fff8e6; border: 1px solid #f3e2b3; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  b.ios { font-weight: 650; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>iDropWin</h1>
+      <p class="muted"><span class="dot"></span><span id="status">Ligado neste PC</span></p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="ghost" id="abrirPasta">Abrir pasta de recebidos</button>
+      <button class="ghost" id="desligar">Desligar</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Conectar o iPhone</h2>
+      <p class="muted small" style="margin-top:4px">Aponte a câmera do iPhone para o código. Os dois precisam estar na mesma rede.</p>
+      <div class="qr" id="qr"></div>
+      <div class="row" style="margin:0">
+        <span class="muted small">Endereço</span>
+        <select id="ip"></select>
+      </div>
+      <p class="mono small" id="url" style="word-break:break-all;margin-top:6px"></p>
+    </section>
+
+    <div style="display:grid;gap:18px">
+      <section class="card">
+        <div class="row"><h2>Recebidos do iPhone</h2><span class="muted small mono" id="pasta"></span></div>
+        <ul class="list" id="recebidos"><li class="empty">Nada ainda. O que você mandar do iPhone aparece aqui.</li></ul>
+      </section>
+
+      <section class="card">
+        <div class="row"><h2>Mandar pro iPhone</h2><span class="tag" id="qtd">0</span></div>
+        <label class="drop" id="drop">
+          <strong>Arraste arquivos aqui</strong>
+          <span class="muted small" style="display:block;margin-top:4px">ou clique para escolher. Eles aparecem na página do iPhone para baixar.</span>
+          <input type="file" id="escolher" multiple hidden>
+        </label>
+        <ul class="list" id="compartilhados" style="margin-top:10px"></ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Criar o Atalho “Enviar pro PC” no iPhone</h2>
+    <p class="muted small" style="margin-top:4px">Faz uma vez só. Depois, em qualquer foto ou arquivo: Compartilhar → Enviar pro PC.</p>
+    <ol class="steps">
+      <li>No iPhone, abra o app <b class="ios">Atalhos</b>, toque em <b class="ios">+</b> e dê o nome <b class="ios">Enviar pro PC</b>.</li>
+      <li>Toque no ícone <b class="ios">ⓘ</b> (ou no nome, em cima) e ligue <b class="ios">Mostrar na Folha de Compartilhamento</b>.
+        No bloco que aparece, deixe aceitando <b class="ios">Imagens, Mídia e Arquivos</b>. Em “Se não houver entrada”, escolha <b class="ios">Solicitar Fotos</b> (assim ele também funciona pela tela inicial).</li>
+      <li>Adicione a ação <b class="ios">Repetir com Cada</b> e deixe <b class="ios">Entrada do Atalho</b> como a lista.</li>
+      <li>Dentro do Repetir, adicione <b class="ios">Obter Conteúdo do URL</b> e cole este endereço:
+        <div class="val"><code id="urlUpload"></code><button class="ghost" data-copy="urlUpload">Copiar</button></div>
+        <span class="muted small">Pra não digitar: abra a página do QR code no iPhone, toque em “Atalho no Compartilhar” e copie de lá.</span>
+      </li>
+      <li>Toque na seta da ação para abrir as opções:
+        <ul style="margin:8px 0 0;padding-left:18px;display:grid;gap:6px">
+          <li><b class="ios">Método</b>: POST</li>
+          <li><b class="ios">Cabeçalhos</b>: adicione dois.
+            Chave <code>X-Filename</code> com o valor <b class="ios">Item da Repetição</b> → toque nele e escolha <b class="ios">Nome</b>.
+            Chave <code>X-Ext</code> com o valor <b class="ios">Item da Repetição</b> → <b class="ios">Extensão do Arquivo</b>.</li>
+          <li><b class="ios">Corpo da Solicitação</b>: Arquivo, e escolha <b class="ios">Item da Repetição</b>.</li>
+        </ul>
+      </li>
+      <li>Fora do Repetir, no fim, adicione <b class="ios">Mostrar Notificação</b> com o texto “Enviado pro PC”.</li>
+      <li>Teste: abra uma foto, Compartilhar → <b class="ios">Enviar pro PC</b>. Na primeira vez o iPhone pede acesso à rede local: toque em <b class="ios">Permitir</b>.</li>
+    </ol>
+    <div class="note" style="margin-top:16px">
+      Se o iPhone não conseguir conectar: na primeira vez que o iDropWin abre, o Windows pergunta sobre o Firewall. Clique em Permitir. Se a sua rede estiver marcada como pública, marque <b>Redes públicas</b> também, ou mude a rede para <b>Privada</b> em Configurações → Rede e Internet.
+      <br>Se o IP do PC mudar (depois de reiniciar o roteador), o endereço no Atalho precisa ser atualizado. Pra evitar isso, reserve o IP do PC no roteador.
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(0) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hora = (t) => new Date(t * 1000).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const post = (url, body) => fetch(url, { method: "POST", headers: { "X-Drop": "1" }, body });
+
+let estado = null, vistos = new Set(), primeiro = true, sigShared = "";
+
+function desenharQR() {
+  const ip = $("ip").value;
+  const base = `http://${ip}:${estado.porta}`;
+  const url = `${base}/?k=${encodeURIComponent(estado.chave)}`;
+  $("qr").innerHTML = QR.svg(url);
+  $("url").textContent = url;
+  $("urlUpload").textContent = `${base}/upload?k=${encodeURIComponent(estado.chave)}`;
+}
+
+async function atualizar() {
+  let e;
+  try {
+    e = await (await fetch("/api/estado", { cache: "no-store" })).json();
+    $("status").textContent = "Ligado neste PC";
+  } catch {
+    $("status").textContent = "Desligado. Abra o iDropWin de novo.";
+    return;
+  }
+  const mudouIP = !estado || JSON.stringify(estado.ips) !== JSON.stringify(e.ips);
+  estado = e;
+  if (mudouIP) {
+    const atual = $("ip").value;
+    $("ip").innerHTML = e.ips.map((ip) => `<option>${ip}</option>`).join("");
+    if (e.ips.includes(atual)) $("ip").value = atual;
+    desenharQR();
+  }
+  $("pasta").textContent = e.pasta;
+
+  // recebidos
+  if (e.recebidos.length) {
+    $("recebidos").innerHTML = e.recebidos.slice(0, 30).map((r) =>
+      `<li class="${!primeiro && !vistos.has(r.id) ? "new" : ""}"><span class="name">${esc(r.nome)}</span>` +
+      `<span class="meta">${fmt(r.tamanho)} · ${hora(r.quando)}</span>` +
+      `<button class="link" data-mostrar="${r.id}">Mostrar</button></li>`).join("");
+  }
+  e.recebidos.forEach((r) => vistos.add(r.id));
+  primeiro = false;
+
+  // compartilhados
+  const sig = JSON.stringify(e.compartilhados);
+  if (sig !== sigShared) {
+    sigShared = sig;
+    $("qtd").textContent = e.compartilhados.length;
+    $("compartilhados").innerHTML = e.compartilhados.map((a) =>
+      `<li><span class="name">${esc(a.nome)}</span><span class="meta">${fmt(a.tamanho)}</span>` +
+      `<button class="x" data-remover="${esc(a.nome)}">Tirar</button></li>`).join("");
+  }
+}
+
+document.addEventListener("click", async (ev) => {
+  const t = ev.target;
+  if (t.dataset.mostrar) post(`/api/mostrar?id=${t.dataset.mostrar}`);
+  if (t.dataset.remover) { await post(`/api/remover?nome=${encodeURIComponent(t.dataset.remover)}`); atualizar(); }
+  if (t.dataset.copy) {
+    await navigator.clipboard.writeText($(t.dataset.copy).textContent);
+    t.textContent = "Copiado"; setTimeout(() => (t.textContent = "Copiar"), 1500);
+  }
+});
+$("ip").onchange = desenharQR;
+$("abrirPasta").onclick = () => post("/api/abrir-pasta");
+$("desligar").onclick = async () => {
+  if (!confirm("Desligar o iDropWin? O iPhone para de conseguir mandar arquivos.")) return;
+  await post("/api/desligar");
+  $("status").textContent = "Desligado. Abra o iDropWin de novo.";
+};
+
+// arrastar e soltar
+const drop = $("drop");
+["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => enviar(e.dataTransfer.files));
+$("escolher").onchange = (e) => { enviar(e.target.files); e.target.value = ""; };
+async function enviar(files) {
+  for (const f of Array.from(files)) {
+    if (!f.size && !f.type) continue; // pastas
+    await post(`/api/compartilhar?nome=${encodeURIComponent(f.name)}`, f);
+  }
+  atualizar();
+}
+
+atualizar();
+setInterval(atualizar, 1500);
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+name: Build iDropWin.exe
+
+# Gera o iDropWin.exe a cada versão marcada (git tag v1.0.0 && git push --tags)
+# e anexa o arquivo na página de Releases do GitHub.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar o PyInstaller
+        run: pip install "pyinstaller==6.*"
+
+      - name: Gerar o .exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed
+          --name iDropWin
+          --icon assets/idropwin.ico
+          --add-data "idropwin/web;idropwin/web"
+          --add-data "assets/idropwin.ico;assets"
+          iDropWin.pyw
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iDropWin
+          path: dist/iDropWin.exe
+
+      - name: Publicar na Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/iDropWin.exe
+          generate_release_notes: true
